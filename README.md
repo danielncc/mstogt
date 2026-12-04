@@ -1,18 +1,24 @@
-Microsoft Entra admin center->new register(Personal Microsoft accounts)->**Application (client) ID**
-API permissions → Add a permission → Microsoft Graph → Delegated permission,Tasks.Read 
-Authentication->Allow public client flows
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-$env:MICROSOFT_CLIENT_ID = "Application (client) ID" 
-python .\migrate_ms_todo_to_google_tasks.py --export
-login on microsoft.com/login
+- Microsoft Entra admin center->new register(Personal Microsoft accounts)->**Application (client) ID**
+- API permissions → Add a permission → Microsoft Graph → Delegated permission,Tasks.Read 
+- Authentication->Allow public client flows
 
-Google Cloud Console-new project(desktop app)->download **credentials.json**
-APIs & Services → Library->Google Tasks API
-**credentials.json** in this directory
-python .\migrate_ms_todo_to_google_tasks.py --import-google
+py -3 -m venv .venv
+
+.\.venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
+
+pip install -r requirements.txt
+
+$env:MICROSOFT_CLIENT_ID = "Application (client) ID" 
+
+python .\migrate_ms_todo_to_google_tasks.py --export
+
+- login on microsoft.com/login
+- Google Cloud Console-new project(desktop app)->download **credentials.json**
+- APIs & Services → Library->Google Tasks API
+- **credentials.json** in this directory
+- python .\migrate_ms_todo_to_google_tasks.py --import-google
  
 # Migração Microsoft To Do → Google Tasks
 

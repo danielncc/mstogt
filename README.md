@@ -43,7 +43,7 @@ O Google Tasks limita as notas a 8.192 caracteres. Se uma tarefa exceder esse li
 1. Acesse [Microsoft Entra admin center – App registrations](https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade).
 2. Crie um registro de aplicativo.
 3. Em **Supported account types**, escolha a opção que aceita **Personal Microsoft accounts** (conta pessoal; pode ser “Accounts in any organizational directory and personal Microsoft accounts” ou “Personal Microsoft accounts only”).
-4. Em **API permissions → Add a permission → Microsoft Graph → Delegated permissions**, adicione `Tasks.Read`.
+4. Em **API permissions → Add a permission → Microsoft Graph → Delegated permissions**, adicione `Tasks.Read`. Em um tenant Azure AD B2C essa permissão não aparece; pule este passo, pois o `Tasks.Read` é solicitado dinamicamente no login.
 5. Copie o **Application (client) ID**.
 6. Em **Authentication**, habilite **Allow public client flows** (fluxos de cliente público), se essa opção for apresentada.
 7. Não crie nem compartilhe um Client Secret. O script usa autenticação de dispositivo e somente a permissão delegada `Tasks.Read`.
@@ -53,7 +53,7 @@ O Google Tasks limita as notas a 8.192 caracteres. Se uma tarefa exceder esse li
 1. Acesse [Google Cloud Console](https://console.cloud.google.com/).
 2. Crie ou selecione um projeto.
 3. Em **APIs & Services → Library**, habilite **Google Tasks API**.
-4. Configure a tela de consentimento OAuth. Se o app estiver em modo de teste, adicione a sua conta Google como usuário de teste.
+4. Configure a tela de consentimento OAuth. Se o app estiver em modo de teste, adicione a sua conta Google como usuário de teste. Use o endereço `@gmail.com`; o alias `@googlemail.com` é recusado.
 5. Em **APIs & Services → Credentials**, crie um **OAuth client ID** do tipo **Desktop app**.
 6. Baixe o JSON e salve-o nesta pasta com o nome `credentials.json`.
 
@@ -61,7 +61,7 @@ O arquivo `credentials.json` é privado: não o envie a ninguém nem o publique.
 
 ## 3. Instalar e executar no Windows (PowerShell)
 
-Abra o PowerShell nesta pasta e execute:
+Abra o PowerShell nesta pasta e execute (sem o launcher `py`, use `python3 -m venv .venv`):
 
 ```powershell
 py -3 -m venv .venv

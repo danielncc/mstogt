@@ -1,0 +1,6 @@
+.venv/
+credentials.json
+msal_token_cache.json
+google_tasks_token.json
+migration_state.json
+microsoft_to_do_backup*.json

@@ -27,7 +27,7 @@ from urllib.parse import quote
 
 
 BASE_DIR = Path(__file__).resolve().parent
-BACKUP_FILE = BASE_DIR / "microsoft_to_do_backup1.json"
+BACKUP_FILE = BASE_DIR / "microsoft_to_do_backup.json"
 STATE_FILE = BASE_DIR / "migration_state.json"
 MSAL_CACHE_FILE = BASE_DIR / "msal_token_cache.json"
 GOOGLE_TOKEN_FILE = BASE_DIR / "google_tasks_token.json"
@@ -35,6 +35,7 @@ GOOGLE_CREDENTIALS_FILE = BASE_DIR / "credentials.json"
 GRAPH_ROOT = "https://graph.microsoft.com/v1.0"
 MICROSOFT_SCOPES = ["Tasks.Read"]
 GOOGLE_SCOPES = ["https://www.googleapis.com/auth/tasks"]
+GOOGLE_NOTES_LIMIT = 8192
 
 
 class PlainTextHTMLParser(HTMLParser):
@@ -60,11 +61,8 @@ class PlainTextHTMLParser(HTMLParser):
 
 def html_to_text(value: str) -> str:
     parser = PlainTextHTMLParser()
-    try:
-        parser.feed(value)
-        text = "".join(parser.parts)
-    except Exception:
-        text = value
+    parser.feed(value)
+    text = "".join(parser.parts)
     lines = [" ".join(line.split()) for line in text.splitlines()]
     return "\n".join(line for line in lines if line).strip() or html.unescape(value)
 
@@ -292,13 +290,15 @@ def _wait_before_google_write() -> None:
 
 
 def execute_with_retry(request_obj):
+    from googleapiclient.errors import HttpError
+
     # A espera é aplicada a cada tentativa, não apenas à primeira chamada.
     # quotaExceeded pode vir como 403 (além do 429 mais comum para rate limit).
     for attempt in range(8):
         _wait_before_google_write()
         try:
             return request_obj.execute(num_retries=0)
-        except Exception as exc:
+        except HttpError as exc:
             status = getattr(getattr(exc, "resp", None), "status", None)
             reason = _google_error_reason(exc)
             retryable = status in (429, 500, 502, 503, 504) or (
@@ -401,8 +401,14 @@ def append_note_metadata(task: dict[str, Any], checklist: list[dict[str, Any]],
 
     if metadata:
         content = (content + "\n\n" if content else "") + "--- Dados preservados da Microsoft To Do ---\n" + "\n".join(metadata)
-    # Google Tasks limita notes a 8192 caracteres.
-    return content[:8192]
+    return content
+
+
+def truncate_notes(notes: str, title: str) -> str:
+    # HINT: Google Tasks limita notes a 8192 caracteres.
+    if len(notes) > GOOGLE_NOTES_LIMIT:
+        print(f"AVISO: nota truncada de {len(notes)} para {GOOGLE_NOTES_LIMIT} caracteres: {title}")
+    return notes[:GOOGLE_NOTES_LIMIT]
 
 
 def google_task_body(source: dict[str, Any], notes: str, *, is_checklist: bool = False) -> dict[str, Any]:
@@ -410,7 +416,7 @@ def google_task_body(source: dict[str, Any], notes: str, *, is_checklist: bool =
     title = (title or "(Sem título)").strip()
     body: dict[str, Any] = {
         "title": title[:1024],
-        "notes": notes[:8192],
+        "notes": truncate_notes(notes, title),
         "status": "completed" if (
             source.get("isChecked") if is_checklist else source.get("status") == "completed"
         ) else "needsAction",
